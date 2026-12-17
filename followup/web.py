@@ -127,6 +127,9 @@ PAGE = """<!doctype html>
 def create_app(service: FollowUpService, secret_key: str | None = None) -> Flask:
     app = Flask(__name__)
     app.secret_key = secret_key or secrets.token_hex(32)
+    # Answer only to localhost names: a web page on another site that points its own
+    # domain at 127.0.0.1 (DNS rebinding) gets a 400 instead of this page.
+    app.config["TRUSTED_HOSTS"] = ["localhost", "127.0.0.1"]
 
     def csrf_token() -> str:
         if "csrf" not in session:

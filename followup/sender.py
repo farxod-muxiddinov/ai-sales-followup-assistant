@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import smtplib
+import ssl
 from datetime import datetime
 from email.message import EmailMessage
 from email.utils import formataddr, make_msgid
@@ -48,12 +49,14 @@ class SmtpSender:
         self.host, self.port, self.user, self.password = host, port, user, password
 
     def send(self, message: EmailMessage, lead: Lead) -> None:
+        # Verify the server certificate, so the password is never sent to an impostor.
+        ctx = ssl.create_default_context()
         if self.port == 465:
-            with smtplib.SMTP_SSL(self.host, self.port, timeout=30) as smtp:
+            with smtplib.SMTP_SSL(self.host, self.port, context=ctx, timeout=30) as smtp:
                 smtp.login(self.user, self.password)
                 smtp.send_message(message)
         else:
             with smtplib.SMTP(self.host, self.port, timeout=30) as smtp:
-                smtp.starttls()
+                smtp.starttls(context=ctx)
                 smtp.login(self.user, self.password)
                 smtp.send_message(message)

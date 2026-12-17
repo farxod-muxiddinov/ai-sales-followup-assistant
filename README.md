@@ -73,10 +73,10 @@ The sheet needs `id`, `name`, `email`, `status`, `last_contact` (YYYY-MM-DD) and
 ## Tests
 
 ```bash
-pytest -q    # 13 tests, no network and no real emails
+pytest -q    # 16 tests, no network and no real emails
 ```
 
-They cover the rules, both stores (including a fake Google worksheet), the draft checks and retry, header injection in subjects, the full draft → approve → send flow, failed and interrupted sends, and the review page (CSRF, HTML escaping).
+They cover the rules, both stores (including a fake Google worksheet), the draft checks and retry, header injection in subjects, the full draft → approve → send flow, failed and interrupted sends, the review page (CSRF, HTML escaping, localhost-only Host check), certificate checks on SMTP and the link allowlist.
 
 ## Cost
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import re
+from urllib.parse import urlsplit
 
 import anthropic
 from pydantic import BaseModel, Field
@@ -59,6 +60,23 @@ def _clean(value: str) -> str:
     return value.replace("<", "(").replace(">", ")").strip()
 
 
+def _is_allowed_link(url: str, allowed: str) -> bool:
+    """Same scheme and host as the configured link, and a path at or below its path.
+
+    A plain prefix check would let "https://site.example.evil.com" or
+    "https://site.example@evil.com" through.
+    """
+    if not allowed:
+        return False
+    got, want = urlsplit(url), urlsplit(allowed)
+    if got.username or got.password or got.scheme != want.scheme:
+        return False
+    if (got.hostname or "").lower() != (want.hostname or "").lower() or got.port != want.port:
+        return False
+    base = want.path.rstrip("/")
+    return got.path.rstrip("/") == base or got.path.startswith(base + "/")
+
+
 def check_draft(draft: EmailDraft, cfg: Config) -> list[str]:
     """Problems that make a draft unsafe to show for approval."""
     problems = []
@@ -75,7 +93,7 @@ def check_draft(draft: EmailDraft, cfg: Config) -> list[str]:
     if _PLACEHOLDER_RE.search(subject + " " + body):
         problems.append("contains a placeholder like [Name]")
     for url in _URL_RE.findall(body):
-        if not cfg.product.link or not url.rstrip(".,!?").startswith(cfg.product.link):
+        if not _is_allowed_link(url.rstrip(".,!?;:"), cfg.product.link):
             problems.append(f"contains a link that is not in the config: {url}")
     return problems
 

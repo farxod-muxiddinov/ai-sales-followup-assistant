@@ -310,3 +310,66 @@ def test_web_escapes_lead_text(cfg):
     svc, _ = make_service(cfg, [lead(id="1", name="<script>alert(1)</script>")])
     page = create_app(svc, secret_key="t").test_client().get("/").get_data(as_text=True)
     assert "<script>alert" not in page
+
+
+# --- security ----------------------------------------------------------------
+
+def test_link_check_is_not_a_prefix_match(cfg):
+    from followup.writer import _is_allowed_link
+
+    link = cfg.product.link  # https://brightdesk.example/demo
+    assert _is_allowed_link(link, link)
+    assert _is_allowed_link(link + "/", link)
+    assert _is_allowed_link(link + "?ref=email", link)
+    assert not _is_allowed_link("https://brightdesk.example.evil.com/demo", link)
+    assert not _is_allowed_link("https://brightdesk.example@evil.com/demo", link)
+    assert not _is_allowed_link("https://brightdesk.example/demo-fake", link)
+    assert not _is_allowed_link("http://brightdesk.example/demo", link)
+    assert not _is_allowed_link("https://evil.com/demo", "")
+    bad = EmailDraft(subject="s", body="Hi Emma, see https://brightdesk.example.evil.com/demo Alex")
+    assert any("not in the config" in p for p in check_draft(bad, cfg))
+
+
+def test_web_rejects_foreign_host(cfg):
+    svc, _ = make_service(cfg, [lead()])
+    c = create_app(svc, secret_key="t").test_client()
+    assert c.get("/", headers={"Host": "127.0.0.1:5000"}).status_code == 200
+    assert c.get("/", headers={"Host": "attacker.example"}).status_code == 400
+
+
+def test_smtp_verifies_certificates(monkeypatch, cfg):
+    import ssl
+
+    import followup.sender as sender_mod
+
+    seen = {}
+
+    class FakeSMTP:
+        def __init__(self, host, port, timeout=None, context=None):
+            seen["ssl_context"] = context
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def starttls(self, context=None):
+            seen["starttls_context"] = context
+
+        def login(self, user, password):
+            seen["login_after_tls"] = "starttls_context" in seen or seen.get("ssl_context") is not None
+
+        def send_message(self, msg):
+            pass
+
+    monkeypatch.setattr(sender_mod.smtplib, "SMTP", FakeSMTP)
+    monkeypatch.setattr(sender_mod.smtplib, "SMTP_SSL", FakeSMTP)
+    msg = build_message(cfg, lead(), "s", "b")
+    sender_mod.SmtpSender("smtp.example", 587, "u", "p").send(msg, lead())
+    ctx = seen["starttls_context"]
+    assert isinstance(ctx, ssl.SSLContext) and ctx.verify_mode == ssl.CERT_REQUIRED and ctx.check_hostname
+    assert seen["login_after_tls"]
+    seen.clear()
+    sender_mod.SmtpSender("smtp.example", 465, "u", "p").send(msg, lead())
+    assert seen["ssl_context"].verify_mode == ssl.CERT_REQUIRED
