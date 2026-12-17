@@ -1,0 +1,5 @@
+anthropic>=2.22,<3
+flask>=3,<4
+gspread>=6,<7
+python-dotenv>=1.2,<2
+pytest>=9

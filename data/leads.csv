@@ -1,0 +1,11 @@
+id,name,email,company,role,language,status,last_contact,followups_sent,notes,draft_subject,draft_body,draft_status,sent_at,last_message,error
+101,Emma Collins,emma@lumenhome.example,Lumen Home,Founder,en,demo done,2026-12-14,0,Saw the demo on Monday. Loved the Shopify order lookup. Worried her 3-person team has no time to set up a new tool before the holiday sale.,,,,,,
+102,Daniel Price,daniel@trailpack.example,Trailpack Outdoor,Head of Customer Service,en,proposal sent,2026-12-12,1,"Got the proposal for 6 seats. Gets ~400 tickets a week, half are 'where is my order'. Needs to check the budget with the CFO.",,,,,"Hi Daniel, just checking you received the proposal for your 6 seats. Happy to walk your CFO through it. Alex",
+103,Ольга Смирнова,olga@krasota-shop.example,Krasota Shop,Владелец,ru,contacted,2026-12-13,0,"Интернет-магазин косметики. Клиенты пишут в Instagram и WhatsApp, ответы теряются. Попросила прислать информацию позже.",,,,,,
+104,Liam Turner,liam@brewbox.example,BrewBox,Operations Manager,en,contacted,2026-12-16,0,"Replied to the cold email, asked how pricing works for part-time staff.",,,,,,
+105,Алексей Волков,a.volkov@gadgetpro.example,GadgetPro,Руководитель поддержки,ru,demo done,2026-12-06,2,"Демо прошло хорошо, но сейчас переезжают на новый склад. Просил напомнить позже.",,,,,"Алексей, добрый день! Как проходит переезд склада? Если удобно, можем вернуться к Brightdesk после него. Алекс",
+106,Sophie Martin,sophie@petnest.example,PetNest,CEO,en,won,2026-12-09,1,Signed up for the annual plan.,,,,,,
+107,Noah Bennett,noah@urbanthreads.example,Urban Threads,Customer Experience Lead,en,proposal sent,2026-12-15,3,"Three follow-ups sent, no reply.",,,,,"Hi Noah, closing the loop for now. Alex",
+108,Mia Hughes,not-an-email,Fresh Crate,Founder,en,contacted,2026-12-10,0,"Email bounced, phone only.",,,,,,
+109,Ethan Walker,ethan@solarnest.example,SolarNest,COO,en,unsubscribed,2026-11-28,1,Asked not to be contacted.,,,,,,
+110,Ava Reed,ava@bloomandco.example,Bloom & Co,Support Manager,en,demo done,2026-12-17,0,"Demo yesterday, very positive. Wants to try it with two agents first.",,,,,,

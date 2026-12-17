@@ -1,0 +1,36 @@
+# Everything the assistant knows about you and your offer lives here.
+# The AI may only use the facts below: it never invents prices, discounts or case studies.
+
+[sender]
+name = "Alex Carter"
+company = "Brightdesk"
+email = "alex@brightdesk.example"
+
+[product]
+description = """
+Brightdesk is a shared inbox and help desk for small e-commerce teams (2-20 people).
+It puts email, Instagram and WhatsApp messages in one place and answers order-status
+questions automatically from Shopify.
+"""
+facts = [
+    "Setup takes about 15 minutes; Shopify connects in one click.",
+    "Order-status questions are answered automatically using live Shopify data.",
+    "14-day free trial, no credit card needed.",
+    "Plans start at $29 per user per month.",
+    "Teams usually answer customers about twice as fast in the first month.",
+]
+call_to_action = "a 15-minute call this week, or starting the free trial"
+link = "https://brightdesk.example/demo"
+
+[rules]
+# Leads with these statuses get follow-ups.
+follow_up_statuses = ["contacted", "demo done", "proposal sent"]
+# Never write to these leads again.
+stop_statuses = ["won", "lost", "unsubscribed", "do not contact"]
+# Days to wait after the last contact before follow-up #1, #2, #3.
+wait_days = [3, 5, 10]
+max_followups = 3
+
+[ai]
+tone = "friendly, concise, helpful, no pressure"
+max_words = 110
